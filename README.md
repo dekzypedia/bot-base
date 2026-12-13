@@ -16,21 +16,26 @@ plugins/           fitur, satu file satu fitur
 
 ## Cara pasang
 
-1. Taruh file `dekzypedia-baileys-7.0.0-dekzy.6.tgz` di folder ini (sebelah `package.json`).
-2. Install:
+1. Install dependency:
 
    ```bash
    npm install
    ```
 
-3. Edit `config.js`: isi `botNumber` dan `owner`.
-4. Jalankan:
+   Kalau versi `7.0.0-dekzy.6` belum terpasang, pasang langsung:
+
+   ```bash
+   npm install @dekzypedia/baileys@7.0.0-dekzy.6
+   ```
+
+2. Edit `config.js`: isi `botNumber` dan `owner`.
+3. Jalankan:
 
    ```bash
    npm start
    ```
 
-5. Kalau `usePairingCode` bernilai `true`, terminal menampilkan 8 karakter code. Buka WhatsApp di HP:
+4. Kalau `usePairingCode` bernilai `true`, terminal menampilkan 8 karakter code. Buka WhatsApp di HP:
    **Perangkat Tertaut > Tautkan Perangkat > Tautkan dengan nomor telepon**, lalu masukkan code itu.
 
 Setelah pairing berhasil, session tersimpan di folder `session/`. Jalankan `npm start` lagi tanpa pairing.

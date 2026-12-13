@@ -12,7 +12,7 @@
 	},
 	"dependencies": {
 		"@cacheable/node-cache": "^1.4.0",
-		"@dekzypedia/baileys": "file:./dekzypedia-baileys-7.0.0-dekzy.6.tgz",
+		"@dekzypedia/baileys": "^7.0.0-dekzy.6",
 		"@hapi/boom": "^10.0.1",
 		"pino": "^9.5.0",
 		"qrcode-terminal": "^0.12.0"
