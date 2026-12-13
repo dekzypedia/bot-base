@@ -1,0 +1,78 @@
+# Dekzy Bot Base
+
+Base bot WhatsApp pakai `@dekzypedia/baileys`, full ESM, dengan plugin loader, pairing code acak, dan menu button.
+
+## Isi folder
+
+```text
+config.js          pengaturan bot (nomor, owner, prefix, session)
+index.js           entry point, baca pesan dan jalankan plugin
+connection.js      socket, session, pairing code, reconnect
+lib/helper.js      fungsi bantu (text, button, owner, format waktu)
+lib/plugins.js     loader plugin
+lib/store.js       cache pesan untuk retry
+plugins/           fitur, satu file satu fitur
+```
+
+## Cara pasang
+
+1. Taruh file `dekzypedia-baileys-7.0.0-dekzy.6.tgz` di folder ini (sebelah `package.json`).
+2. Install:
+
+   ```bash
+   npm install
+   ```
+
+3. Edit `config.js`: isi `botNumber` dan `owner`.
+4. Jalankan:
+
+   ```bash
+   npm start
+   ```
+
+5. Kalau `usePairingCode` bernilai `true`, terminal menampilkan 8 karakter code. Buka WhatsApp di HP:
+   **Perangkat Tertaut > Tautkan Perangkat > Tautkan dengan nomor telepon**, lalu masukkan code itu.
+
+Setelah pairing berhasil, session tersimpan di folder `session/`. Jalankan `npm start` lagi tanpa pairing.
+
+## Bikin plugin baru
+
+Buat file di `plugins/`, contoh `plugins/halo.js`:
+
+```js
+export default {
+	name: 'halo',
+	command: ['halo', 'hai'],
+	category: 'umum',
+	description: 'Sapa bot',
+	ownerOnly: false,
+
+	async run({ reply, args }) {
+		await reply({ text: `Halo ${args[0] ?? 'kak'}` })
+	}
+}
+```
+
+Yang dikirim ke `run`:
+
+| field | isi |
+| --- | --- |
+| `sock` | socket Baileys, semua method ada di sini |
+| `msg` | pesan masuk (`WAMessage`) |
+| `jid` | chat asal pesan |
+| `text` | teks pesan |
+| `command` | perintah yang dipakai |
+| `args` | argumen setelah perintah |
+| `owner` | `true` kalau pengirim owner |
+| `config` | isi `config.js` |
+| `plugins` | Map semua plugin |
+| `startedAt` | waktu bot start (ms) |
+| `reply` | kirim balasan dengan quote |
+
+Plugin baru langsung terdeteksi setelah bot restart.
+
+## Catatan
+
+- Hapus folder `session/` kalau mau pairing ulang atau ganti nomor.
+- `publicMode: false` membuat bot hanya merespons owner.
+- Empat channel `@newsletter` bawaan library difollow otomatis saat koneksi terbuka.
