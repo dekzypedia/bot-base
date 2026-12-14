@@ -22,10 +22,10 @@ plugins/           fitur, satu file satu fitur
    npm install
    ```
 
-   Kalau versi `7.0.0-dekzy.6` belum terpasang, pasang langsung:
+   Kalau versi `7.2.1-dekzy.1` belum terpasang, pasang langsung:
 
    ```bash
-   npm install @dekzypedia/baileys@7.0.0-dekzy.6
+   npm install @dekzypedia/baileys@7.2.1-dekzy.1
    ```
 
 2. Edit `config.js`: isi `botNumber` dan `owner`.
