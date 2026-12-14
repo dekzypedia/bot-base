@@ -38,18 +38,7 @@ export default {
 	async run({ sock, msg, jid, config, plugins, startedAt }) {
 		await sock.sendMessage(
 			jid,
-			{
-				interactive: {
-					body: buildBody({ config, plugins, startedAt }),
-					footer: config.footer,
-					nativeFlow: {
-						buttons: [
-							{ type: 'quick_reply', id: 'ping', text: 'Ping' },
-							{ type: 'quick_reply', id: 'menu', text: 'Menu' }
-						]
-					}
-				}
-			},
+			{ text: buildBody({ config, plugins, startedAt }) },
 			{ quoted: msg }
 		)
 	}
