@@ -1,7 +1,5 @@
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
-import { createCanvas, loadImage } from '@napi-rs/canvas'
-import { generateWAMessageFromContent, proto } from '@dekzypedia/baileys'
 import { formatDuration, userNumber } from '../../lib/helper.js'
 
 const require = createRequire(import.meta.url)
@@ -9,19 +7,6 @@ const botVersion = require('../../package.json').version
 const baileysVersion = require('@dekzypedia/baileys/package.json').version
 const menuImage = fileURLToPath(new URL('../../Media/menu.png', import.meta.url))
 const separator = '────────────────────'
-const thumbnailWidth = 320
-
-let thumbnailPromise
-
-const getThumbnail = () => {
-	thumbnailPromise ??= loadImage(menuImage).then(image => {
-		const height = Math.round((image.height / image.width) * thumbnailWidth)
-		const canvas = createCanvas(thumbnailWidth, height)
-		canvas.getContext('2d').drawImage(image, 0, 0, thumbnailWidth, height)
-		return canvas.toBuffer('image/jpeg', 70)
-	})
-	return thumbnailPromise
-}
 
 const buildBody = ({ config, plugins, startedAt, senderName, senderNumber, owner }) => {
 	const categories = new Map()
@@ -71,37 +56,6 @@ const buildBody = ({ config, plugins, startedAt, senderName, senderNumber, owner
 	return lines.join('\n')
 }
 
-const buildButtonsMessage = async ({ config, body, senderName }) => {
-	const thumbnail = await getThumbnail()
-
-	return proto.Message.fromObject({
-		buttonsMessage: {
-			contentText: `Halo, ${senderName}!`,
-			footerText: body,
-			headerType: proto.Message.ButtonsMessage.HeaderType.LOCATION,
-			locationMessage: {
-				degreesLatitude: 0,
-				degreesLongitude: 0,
-				name: config.botName,
-				address: config.footer || config.botName,
-				jpegThumbnail: thumbnail
-			},
-			buttons: [
-				{
-					buttonId: 'ping',
-					buttonText: { displayText: 'Ping' },
-					type: proto.Message.ButtonsMessage.Button.Type.RESPONSE
-				},
-				{
-					buttonId: 'menu',
-					buttonText: { displayText: 'Menu' },
-					type: proto.Message.ButtonsMessage.Button.Type.RESPONSE
-				}
-			]
-		}
-	})
-}
-
 export default {
 	name: 'menu',
 	command: ['menu', 'help'],
@@ -123,12 +77,11 @@ export default {
 		})
 
 		try {
-			const content = await buildButtonsMessage({ config, body, senderName })
-			const waMessage = generateWAMessageFromContent(jid, content, {
-				quoted: msg,
-				userJid: sock.user?.id ?? jid
-			})
-			await sock.relayMessage(jid, waMessage.message, { messageId: waMessage.key.id })
+			await sock.sendMessage(
+				jid,
+				{ image: { url: menuImage }, caption: body, mimetype: 'image/png' },
+				{ quoted: msg }
+			)
 		} catch (error) {
 			await sock.sendMessage(jid, { text: body }, { quoted: msg })
 		}
