@@ -4,7 +4,7 @@
  */
 export default {
 	// nama bot, dipakai di menu dan footer
-	botName: 'Dekzy Bot',
+	botName: 'VIONERA MULTI DEVICE',
 
 	// nomor WhatsApp bot, digit saja (62xxx). Dipakai untuk pairing code.
 	botNumber: '6281234567890',
@@ -34,7 +34,7 @@ export default {
 	autoRead: false,
 
 	// teks footer di menu
-	footer: 'Dekzy Bot',
+	footer: 'VIONERA MULTI DEVICE',
 
 	// level log pino: 'silent' | 'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace'
 	logLevel: 'silent',

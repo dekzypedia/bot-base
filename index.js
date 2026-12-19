@@ -25,13 +25,16 @@ const parseCommand = text => {
 		return
 	}
 
-	const words = text.slice(prefix.length).trim().split(/\s+/)
-	const command = (words.shift() ?? '').toLowerCase()
-	if (!command) {
+	const rest = text.slice(prefix.length).trimStart()
+	const match = rest.match(/^(\S+)([\s\S]*)$/)
+	if (!match) {
 		return
 	}
 
-	return { command, args: words }
+	const command = match[1].toLowerCase()
+	const argText = match[2].replace(/^[ \t]+/, '')
+	const firstLine = argText.split('\n')[0].trim()
+	return { command, args: firstLine ? firstLine.split(/\s+/) : [], argText }
 }
 
 const handleMessage = async (sock, msg, plugins) => {
@@ -44,9 +47,34 @@ const handleMessage = async (sock, msg, plugins) => {
 		await sock.readMessages([msg.key]).catch(() => {})
 	}
 
+	const senderJid = msg.key.participant ?? jid
+	const owner = isOwner(senderJid, config.owner)
+
+	for (const plugin of new Set(plugins.values())) {
+		if (typeof plugin.onMessage === 'function') {
+			try {
+				await plugin.onMessage({
+					sock,
+					msg,
+					jid,
+					owner,
+					config,
+					plugins,
+					startedAt,
+					reply: content => reply(sock, msg, content),
+					normalizePhone
+				})
+			} catch (error) {
+				console.error(`[plugin:${plugin.name}:onMessage]`, error)
+			}
+		}
+	}
+
 	// balasan button tidak perlu prefix: id button = nama perintah
 	const buttonId = getButtonId(msg)
-	const parsed = buttonId ? { command: buttonId.toLowerCase(), args: [] } : parseCommand(getText(msg))
+	const parsed = buttonId
+		? { command: buttonId.toLowerCase(), args: [], argText: '' }
+		: parseCommand(getText(msg))
 	if (!parsed) {
 		return
 	}
@@ -56,7 +84,6 @@ const handleMessage = async (sock, msg, plugins) => {
 		return
 	}
 
-	const owner = isOwner(msg.key.participant ?? jid, config.owner)
 	if (!config.publicMode && !owner) {
 		return
 	}
@@ -70,7 +97,9 @@ const handleMessage = async (sock, msg, plugins) => {
 		sock,
 		msg,
 		jid,
+		sender: senderJid,
 		text: getText(msg),
+		argText: parsed.argText ?? '',
 		command: parsed.command,
 		args: parsed.args,
 		owner,
