@@ -5,26 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { createCanvas, loadImage as loadCanvasImage } from '@napi-rs/canvas'
-import {
-	generateWAMessageFromContent,
-	prepareWAMessageMedia
-} from '@dekzypedia/baileys'
-
 const ROOT = process.cwd()
-
-const BIZ_NODE = [
-	{
-		tag: 'biz',
-		attrs: {},
-		content: [
-			{
-				tag: 'interactive',
-				attrs: { type: 'native_flow', v: '1' },
-				content: [{ tag: 'native_flow', attrs: { v: '9', name: 'mixed' } }]
-			}
-		]
-	}
-]
 
 const SMALL_CAPS = {
 	a: 'ᴀ', b: 'ʙ', c: 'ᴄ', d: 'ᴅ', e: 'ᴇ', f: 'ғ', g: 'ɢ', h: 'ʜ', i: 'ɪ',
@@ -78,56 +59,26 @@ const toJpeg = async buffer => {
 	return canvas.toBuffer('image/jpeg', 85)
 }
 
-const getImageHeader = async (sock, config) => {
+const getHeaderImage = async config => {
 	const buffer = loadImage(config)
-	if (!buffer) return { hasMediaAttachment: false }
+	if (!buffer) return undefined
 
 	try {
-		const jpeg = await toJpeg(buffer)
-		const prepared = await prepareWAMessageMedia(
-			{ image: jpeg },
-			{ upload: sock.waUploadToServer }
-		)
-		if (prepared?.imageMessage) {
-			return { hasMediaAttachment: true, imageMessage: prepared.imageMessage }
-		}
-	} catch {}
-
-	return { hasMediaAttachment: false }
-}
-
-const relay = async (sock, msg, jid, content) => {
-	const waMessage = generateWAMessageFromContent(jid, content, {
-		userJid: sock.user?.id || sock.user?.jid,
-		quoted: msg
-	})
-	await sock.relayMessage(jid, waMessage.message, {
-		messageId: waMessage.key.id,
-		additionalNodes: BIZ_NODE
-	})
-}
-
-const viewOnce = interactiveMessage => ({
-	viewOnceMessage: {
-		message: {
-			messageContextInfo: {
-				deviceListMetadata: {},
-				deviceListMetadataVersion: 2
-			},
-			interactiveMessage
-		}
+		return await toJpeg(buffer)
+	} catch {
+		return undefined
 	}
+}
+
+const headerFor = (botName, namaSaluran, image) => ({
+	title: botName,
+	subtitle: `📣 ${namaSaluran}`,
+	...(image ? { image } : {})
 })
 
-const singleSelect = (title, sections, icon = 'DEFAULT') => ({
-	name: 'single_select',
-	buttonParamsJson: JSON.stringify({ title, sections, icon })
-})
+const singleSelect = (title, sections) => ({ type: 'single_select', title, sections })
 
-const quickReply = (display_text, id) => ({
-	name: 'quick_reply',
-	buttonParamsJson: JSON.stringify({ display_text, id })
-})
+const quickReply = (text, id) => ({ type: 'quick_reply', id, text })
 
 function relFile(plugin) {
 	if (plugin?.__rel) return plugin.__rel
@@ -276,26 +227,24 @@ export default {
 			}
 
 			const cat = pluginCategory(plugin)
-			const mediaHeader = await getImageHeader(sock, config)
+			const image = await getHeaderImage(config)
 
-			return relay(
-				sock,
-				msg,
+			return sock.sendMessage(
 				jid,
-				viewOnce({
-					header: { title: botName, subtitle: `📣 ${namaSaluran}`, ...mediaHeader },
-					body: { text: detailText(plugin, prefix) },
-					footer: { text: footerText },
-					nativeFlowMessage: {
-						buttons: [
-							quickReply('◂ Kategori', `${prefix}listplugin ${cat}`),
-							quickReply('◂ Semua', `${prefix}listplugin`)
-						],
-						messageParamsJson: JSON.stringify({
-							bottom_sheet: { in_thread_buttons_limit: 2 }
-						})
+				{
+					interactive: {
+						header: headerFor(botName, namaSaluran, image),
+						body: detailText(plugin, prefix),
+						footer: footerText,
+						nativeFlow: {
+							buttons: [
+								quickReply('◂ Kategori', `${prefix}listplugin ${cat}`),
+								quickReply('◂ Semua', `${prefix}listplugin`)
+							]
+						}
 					}
-				})
+				},
+				{ quoted: msg }
 			)
 		}
 
@@ -314,26 +263,21 @@ export default {
 			].join('\n')
 
 			const sections = rowsForPlugins(items, prefix, maybeCat)
-			const mediaHeader = await getImageHeader(sock, config)
+			const image = await getHeaderImage(config)
 
-			return relay(
-				sock,
-				msg,
+			return sock.sendMessage(
 				jid,
-				viewOnce({
-					header: { title: botName, subtitle: `📣 ${namaSaluran}`, ...mediaHeader },
-					body: { text: body },
-					footer: { text: footerText },
-					nativeFlowMessage: {
-						buttons: [
-							singleSelect(`☱ ${maybeCat}`, sections, 'PROMOTION'),
-							quickReply('◂ Semua kategori', `${prefix}listplugin`)
-						],
-						messageParamsJson: JSON.stringify({
-							bottom_sheet: { in_thread_buttons_limit: 1 }
-						})
+				{
+					interactive: {
+						header: headerFor(botName, namaSaluran, image),
+						body,
+						footer: footerText,
+						nativeFlow: {
+							buttons: [singleSelect(`☱ ${maybeCat}`, sections)]
+						}
 					}
-				})
+				},
+				{ quoted: msg }
 			)
 		}
 
@@ -368,23 +312,21 @@ export default {
 			})
 		}
 
-		const mediaHeader = await getImageHeader(sock, config)
+		const image = await getHeaderImage(config)
 
-		return relay(
-			sock,
-			msg,
+		return sock.sendMessage(
 			jid,
-			viewOnce({
-				header: { title: botName, subtitle: `📣 ${namaSaluran}`, ...mediaHeader },
-				body: { text: body },
-				footer: { text: footerText },
-				nativeFlowMessage: {
-					buttons: [singleSelect('☱ Pilih Kategori', catSections, 'PROMOTION')],
-					messageParamsJson: JSON.stringify({
-						bottom_sheet: { in_thread_buttons_limit: 1 }
-					})
+			{
+				interactive: {
+					header: headerFor(botName, namaSaluran, image),
+					body,
+					footer: footerText,
+					nativeFlow: {
+						buttons: [singleSelect('☱ Pilih Kategori', catSections)]
+					}
 				}
-			})
+			},
+			{ quoted: msg }
 		)
 	}
 }

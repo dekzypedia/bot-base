@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { formatDuration, userNumber } from '../../lib/helper.js'
@@ -5,7 +6,7 @@ import { formatDuration, userNumber } from '../../lib/helper.js'
 const require = createRequire(import.meta.url)
 const botVersion = require('../../package.json').version
 const baileysVersion = require('@dekzypedia/baileys/package.json').version
-const menuImage = fileURLToPath(new URL('../../Media/menu.png', import.meta.url))
+const menuImage = readFileSync(fileURLToPath(new URL('../../Media/menu.png', import.meta.url)))
 const separator = '────────────────────'
 
 const buildBody = ({ config, plugins, startedAt, senderName, senderNumber, owner }) => {
@@ -79,7 +80,19 @@ export default {
 		try {
 			await sock.sendMessage(
 				jid,
-				{ image: { url: menuImage }, caption: body, mimetype: 'image/png' },
+				{
+					interactive: {
+						header: { title: config.botName, image: menuImage },
+						body,
+						footer: config.footer || config.botName,
+						nativeFlow: {
+							buttons: [
+								{ type: 'quick_reply', id: 'ping', text: 'Ping' },
+								{ type: 'quick_reply', id: 'menu', text: 'Menu' }
+							]
+						}
+					}
+				},
 				{ quoted: msg }
 			)
 		} catch (error) {

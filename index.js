@@ -73,7 +73,7 @@ const handleMessage = async (sock, msg, plugins) => {
 	// balasan button tidak perlu prefix: id button = nama perintah
 	const buttonId = getButtonId(msg)
 	const parsed = buttonId
-		? { command: buttonId.toLowerCase(), args: [], argText: '' }
+		? (parseCommand(buttonId) ?? { command: buttonId.toLowerCase(), args: [], argText: '' })
 		: parseCommand(getText(msg))
 	if (!parsed) {
 		return
