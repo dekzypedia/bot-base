@@ -12,7 +12,7 @@
 	},
 	"dependencies": {
 		"@cacheable/node-cache": "^1.4.0",
-		"@dekzypedia/baileys": "^7.2.3-dekzy.2",
+		"@dekzypedia/baileys": "file:./vendor/dekzypedia-baileys-7.2.3-dekzy.2.tgz",
 		"@distube/ytdl-core": "^4.16.12",
 		"@ffmpeg-installer/ffmpeg": "^1.1.0",
 		"@hapi/boom": "^10.0.1",
