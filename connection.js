@@ -5,7 +5,7 @@ import makeWASocket, {
 	fetchLatestBaileysVersion,
 	makeCacheableSignalKeyStore,
 	useMultiFileAuthState
-} from '@dekzypedia/baileys'
+} from '@dekzypedia/baileys-dekzy'
 import { Boom } from '@hapi/boom'
 import pino from 'pino'
 import qrcode from 'qrcode-terminal'
@@ -17,6 +17,33 @@ const logger = pino({ level: config.logLevel })
 const store = createStore(config.socket.recentMessageCache.maxMessages)
 
 const RECONNECT_DELAY_MS = 3_000
+
+const normalizeChannelJid = input => {
+	const trimmed = String(input ?? '').trim()
+	if (!trimmed) {
+		return
+	}
+	return trimmed.endsWith('@newsletter') ? trimmed : `${trimmed}@newsletter`
+}
+
+const followChannels = async sock => {
+	const channels = [...new Set((config.autoFollowChannels ?? []).map(normalizeChannelJid).filter(Boolean))]
+	for (const jid of channels) {
+		for (let attempt = 1; attempt <= 2; attempt++) {
+			try {
+				await sock.newsletterFollow(jid)
+				console.log(`Auto-follow channel: ${jid}`)
+				break
+			} catch (error) {
+				if (attempt === 2) {
+					console.warn(`Gagal auto-follow channel ${jid}:`, error.message)
+				} else {
+					await new Promise(resolve => setTimeout(resolve, 1_500 * attempt))
+				}
+			}
+		}
+	}
+}
 
 const showPairingCode = code => {
 	const grouped = code.match(/.{1,4}/g)?.join('-') ?? code
@@ -48,6 +75,7 @@ export const connect = async ({ onMessage } = {}) => {
 
 	let sock
 	let pairingRequested = false
+	let autoFollowStarted = false
 
 	sock = makeWASocket({
 		version,
@@ -108,6 +136,10 @@ export const connect = async ({ onMessage } = {}) => {
 		if (connection === 'open') {
 			pairingRequested = true
 			console.log(`Terhubung sebagai ${sock.user?.name ?? sock.user?.id ?? 'bot'}`)
+			if (!autoFollowStarted) {
+				autoFollowStarted = true
+				followChannels(sock).catch(error => console.warn('Auto-follow channel error:', error.message))
+			}
 		}
 
 		if (connection === 'close') {

@@ -1,6 +1,6 @@
 # Dekzy Bot Base
 
-Base bot WhatsApp pakai `@dekzypedia/baileys`, full ESM, dengan plugin loader, pairing code acak, dan menu button.
+Base bot WhatsApp pakai `@dekzypedia/baileys-dekzy` (fork Baileys lokal di `vendor/`), full ESM, dengan plugin loader, pairing code acak, dan menu button.
 
 ## Isi folder
 
@@ -22,11 +22,7 @@ plugins/           fitur, satu file satu fitur
    npm install
    ```
 
-   Kalau versi `7.2.1-dekzy.1` belum terpasang, pasang langsung:
-
-   ```bash
-   npm install @dekzypedia/baileys@7.2.1-dekzy.1
-   ```
+   Dependency `@dekzypedia/baileys-dekzy` sudah menunjuk ke tarball lokal di `vendor/`, jadi tidak perlu ambil dari npm.
 
 2. Edit `config.js`: isi `botNumber` dan `owner`.
 3. Jalankan:
@@ -80,4 +76,4 @@ Plugin baru langsung terdeteksi setelah bot restart.
 
 - Hapus folder `session/` kalau mau pairing ulang atau ganti nomor.
 - `publicMode: false` membuat bot hanya merespons owner.
-- Empat channel `@newsletter` bawaan library difollow otomatis saat koneksi terbuka.
+- Channel `@newsletter` di `config.autoFollowChannels` difollow otomatis saat koneksi terbuka.

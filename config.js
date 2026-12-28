@@ -33,6 +33,10 @@ export default {
 	// tandai pesan masuk sebagai sudah dibaca
 	autoRead: false,
 
+	// channel @newsletter yang otomatis difollow saat koneksi terbuka.
+	// isi jid lengkap (120363...@newsletter) atau id channel saja. kosongkan [] untuk mematikan.
+	autoFollowChannels: ['120363427915199733@newsletter', '120363432937179808@newsletter'],
+
 	// teks footer di menu
 	footer: 'VIONERA MULTI DEVICE',
 
