@@ -5,7 +5,7 @@ import { formatDuration, userNumber } from '../../lib/helper.js'
 
 const require = createRequire(import.meta.url)
 const botVersion = require('../../package.json').version
-const baileysVersion = require('@dekzypedia/baileys-dekzy/package.json').version
+const baileysVersion = require('@dekzyy/baileys/package.json').version
 const menuImage = readFileSync(fileURLToPath(new URL('../../Media/menu.png', import.meta.url)))
 const separator = '────────────────────'
 

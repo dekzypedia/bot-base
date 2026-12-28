@@ -6,7 +6,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { downloadMediaMessage, normalizeMessageContent } from '@dekzypedia/baileys-dekzy'
+import { downloadMediaMessage, normalizeMessageContent } from '@dekzyy/baileys'
 import { loadPluginFile, unloadPluginFile } from '../../lib/plugins.js'
 
 const ROOT = process.cwd()

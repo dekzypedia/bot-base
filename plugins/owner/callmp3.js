@@ -8,7 +8,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { execFile } from 'node:child_process'
 import ffmpegInstaller from '@ffmpeg-installer/ffmpeg'
-import { makeVoipClient } from '@dekzypedia/baileys-dekzy'
+import { makeVoipClient } from '@dekzyy/baileys'
 import yts from '../../lib/ytsearch.js'
 import { fetchYoutubeAudio } from '../../lib/channelSend.js'
 
@@ -102,7 +102,7 @@ export default {
 
 		if (typeof makeVoipClient !== 'function') {
 			return reply({
-				text: 'Versi Baileys bot ini belum menyediakan `makeVoipClient`, jadi fitur telepon belum bisa dipakai. Update `@dekzypedia/baileys-dekzy` ke versi terbaru lalu restart bot.'
+				text: 'Versi Baileys bot ini belum menyediakan `makeVoipClient`, jadi fitur telepon belum bisa dipakai. Update `@dekzyy/baileys` ke versi terbaru lalu restart bot.'
 			})
 		}
 
