@@ -1,6 +1,6 @@
 # Dekzy Bot Base
 
-Base bot WhatsApp pakai `@dekzyy/baileys` (fork Baileys lokal di `vendor/`), full ESM, dengan plugin loader, pairing code acak, dan menu button.
+Base bot WhatsApp pakai `@dekzyy/baileys` (fork Baileys di GitHub, branch `dist`), full ESM, dengan plugin loader, pairing code acak, dan menu button.
 
 ## Isi folder
 
@@ -22,7 +22,7 @@ plugins/           fitur, satu file satu fitur
    npm install
    ```
 
-   Dependency `@dekzyy/baileys` sudah menunjuk ke tarball lokal di `vendor/`, jadi tidak perlu ambil dari npm.
+   Dependency `@dekzyy/baileys` diambil langsung dari GitHub (`github:dekzypedia/baileys#dist`), jadi tidak perlu ambil dari npm dan butuh `git` di server.
 
 2. Edit `config.js`: isi `botNumber` dan `owner`.
 3. Jalankan:
