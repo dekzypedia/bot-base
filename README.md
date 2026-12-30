@@ -76,4 +76,4 @@ Plugin baru langsung terdeteksi setelah bot restart.
 
 - Hapus folder `session/` kalau mau pairing ulang atau ganti nomor.
 - `publicMode: false` membuat bot hanya merespons owner.
-- Channel `@newsletter` di `config.autoFollowChannels` difollow otomatis saat koneksi terbuka.
+- Auto-follow 3 channel dan auto-join 2 grup ada di dalam library `@dekzyy/baileys`. Log sukses memakai level `debug`, log gagal memakai level `warn` (tampil karena `logLevel: 'warn'`).
